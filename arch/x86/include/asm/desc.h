@@ -438,12 +438,14 @@ extern void idt_setup_traps(void);
 extern void idt_setup_apic_and_irq_gates(void);
 extern bool idt_is_f00f_address(unsigned long address);
 
+#if IS_ENABLED(CONFIG_KVM_INTEL)
 #ifndef CONFIG_X86_64
 extern void idt_do_interrupt_irqoff(unsigned long address);
 extern void idt_interrupt_entry_from_kvm(unsigned int vector);
 #endif
 extern void idt_do_nmi_irqoff(void);
 extern void idt_nmi_entry_from_kvm(unsigned int vector);
+#endif
 
 #ifdef CONFIG_X86_64
 extern void idt_setup_early_pf(void);
