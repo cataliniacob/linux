@@ -26,11 +26,14 @@ noinstr void x86_entry_from_kvm(unsigned int event_type, unsigned int vector)
 		 */
 		fred_entry_from_kvm(event_type, vector);
 #else
-		idt_entry_from_kvm(vector);
-#endif
 		/*
 		 * Strictly speaking, only the NMI path requires noinstr.
 		 */
+		instrumentation_begin();
+		idt_interrupt_entry_from_kvm(vector);
+		instrumentation_end();
+#endif
+
 		instrumentation_begin();
 		/*
 		 * KVM/VMX will dispatch from IRQ-disabled but for a context
@@ -55,7 +58,7 @@ noinstr void x86_entry_from_kvm(unsigned int event_type, unsigned int vector)
 	 * The FRED NMI context is significantly different and will not work
 	 * right (specifically FRED fixed the NMI recursion issue).
 	 */
-	idt_entry_from_kvm(vector);
+	idt_nmi_entry_from_kvm(vector);
 }
 EXPORT_SYMBOL_FOR_KVM(x86_entry_from_kvm);
 #endif
